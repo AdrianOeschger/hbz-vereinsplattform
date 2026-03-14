@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: hbz-vereinsplattform
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ONEDRIVE_XLSX_URL
+        sync: false
+      - key: ICS_URL
+        value: https://calendar.google.com/calendar/ical/info%40hotzenblitzzunft.de/public/basic.ics
+      - key: DATE_FILTER
+        value: 2026-03-01
+
+  - type: cron
+    name: hbz-sync-members
+    runtime: python
+    plan: starter
+    schedule: "0 * * * *"
+    buildCommand: pip install -r requirements.txt
+    startCommand: python sync_members.py
+    envVars:
+      - key: ONEDRIVE_XLSX_URL
+        sync: false
